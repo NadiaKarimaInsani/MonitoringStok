@@ -459,8 +459,9 @@
                             <h3 class="text-sm font-bold text-slate-800">Daftar Pemasok Resmi (Suppliers)</h3>
                             <p class="text-xs text-slate-400">Mitra penyuplai produk inventaris gudang</p>
                         </div>
-                        <button onclick="openSupplierToast()" class="px-3 py-1.5 bg-brand-50 text-brand-600 rounded-lg text-xs font-semibold hover:bg-brand-100 transition-colors">
-                            <i class="fa-solid fa-plus mr-1"></i> Tambah Pemasok
+                        <button onclick="openSupplierModal()" class="px-3 py-1.5 bg-brand-600 text-white rounded-lg text-xs font-semibold hover:bg-brand-700 transition-colors shadow-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Tambah Pemasok</span>
                         </button>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="supplierGrid">
@@ -601,6 +602,48 @@
                 <div class="pt-4 border-t border-slate-100 flex justify-end space-x-2">
                     <button type="button" onclick="closeAdjustModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">Batal</button>
                     <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition-colors shadow-sm">Proses Mutasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add / Edit Supplier -->
+    <div id="supplierModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-md p-6 transform scale-95 transition-transform duration-200">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-4">
+                <h3 id="supplierModalTitle" class="text-base font-bold text-slate-800">Tambah Pemasok Baru</h3>
+                <button onclick="closeSupplierModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="supplierForm" onsubmit="handleSaveSupplier(event)" class="space-y-4">
+                <input type="hidden" id="editSupplierId">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Perusahaan / PT Pemasok *</label>
+                    <input type="text" id="inputSupplierName" required placeholder="misal: PT Kosmetik Nusantara Sejahtera" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Telepon / WA *</label>
+                        <input type="text" id="inputSupplierPhone" required placeholder="+62 812-3456-7890" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kota / Wilayah *</label>
+                        <input type="text" id="inputSupplierCity" required placeholder="Jakarta / Surabaya" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Email Resmi *</label>
+                    <input type="email" id="inputSupplierEmail" required placeholder="order@perusahaan.co.id" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none">
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex justify-end space-x-2">
+                    <button type="button" onclick="closeSupplierModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">Batal</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition-colors shadow-sm">Simpan Pemasok</button>
                 </div>
             </form>
         </div>
@@ -1071,20 +1114,34 @@
             grid.innerHTML = suppliers.map(s => {
                 const countProducts = products.filter(p => p.supplier === s.name).length;
                 return `
-                    <div class="p-4 rounded-xl border border-slate-200/80 bg-white hover:border-brand-300 transition-all shadow-sm">
-                        <div class="flex items-center space-x-3 mb-3">
-                            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold text-lg">
-                                <i class="fa-solid fa-truck"></i>
+                    <div class="p-4 rounded-xl border border-slate-200/80 bg-white hover:border-brand-300 transition-all shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between mb-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold text-lg shrink-0">
+                                        <i class="fa-solid fa-truck"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xs font-bold text-slate-800">${s.name}</h4>
+                                        <p class="text-[10px] text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i> ${s.city}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <button onclick="openEditSupplierModal(${s.id})" title="Edit Pemasok" class="p-1 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors">
+                                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                    </button>
+                                    <button onclick="deleteSupplier(${s.id})" title="Hapus Pemasok" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                </div>
                             </div>
-                            <div>
-                                <h4 class="text-xs font-bold text-slate-800">${s.name}</h4>
-                                <p class="text-[10px] text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i> ${s.city}</p>
+                            <div class="space-y-1 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                                <p><i class="fa-solid fa-phone text-slate-400 w-4"></i> ${s.phone}</p>
+                                <p><i class="fa-solid fa-envelope text-slate-400 w-4"></i> ${s.email}</p>
                             </div>
                         </div>
-                        <div class="space-y-1 text-xs text-slate-600 border-t border-slate-100 pt-3">
-                            <p><i class="fa-solid fa-phone text-slate-400 w-4"></i> ${s.phone}</p>
-                            <p><i class="fa-solid fa-envelope text-slate-400 w-4"></i> ${s.email}</p>
-                            <p class="mt-2 text-[11px] font-medium text-brand-600 bg-brand-50 px-2 py-0.5 rounded w-fit">${countProducts} Produk Suplai</p>
+                        <div class="mt-3 pt-2 border-t border-slate-50 flex items-center justify-between">
+                            <span class="text-[11px] font-medium text-brand-600 bg-brand-50 px-2 py-0.5 rounded w-fit">${countProducts} Produk Suplai</span>
                         </div>
                     </div>
                 `;
@@ -1092,111 +1149,8 @@
 
             // Also update modal supplier dropdown options
             const select = document.getElementById('inputSupplier');
-            select.innerHTML = suppliers.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
-        }
-
-        function openAddModal() {
-            document.getElementById('modalTitle').innerText = 'Tambah Produk Baru';
-            document.getElementById('editProductId').value = '';
-            document.getElementById('productForm').reset();
-            
-            const modal = document.getElementById('productModal');
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                modal.firstElementChild.classList.remove('scale-95');
-            }, 10);
-        }
-
-        function openEditModal(productId) {
-            const p = products.find(prod => prod.id === productId);
-            if (!p) return;
-
-            document.getElementById('modalTitle').innerText = 'Edit Data Produk';
-            document.getElementById('editProductId').value = p.id;
-            document.getElementById('inputSKU').value = p.sku;
-            document.getElementById('inputCategory').value = p.category;
-            document.getElementById('inputName').value = p.name;
-            document.getElementById('inputPrice').value = p.price;
-            document.getElementById('inputStock').value = p.stock;
-            document.getElementById('inputMinStock').value = p.minStock;
-            document.getElementById('inputUnit').value = p.unit;
-            document.getElementById('inputSupplier').value = p.supplier || '';
-
-            const modal = document.getElementById('productModal');
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                modal.firstElementChild.classList.remove('scale-95');
-            }, 10);
-        }
-
-        function closeProductModal() {
-            const modal = document.getElementById('productModal');
-            modal.classList.add('opacity-0');
-            modal.firstElementChild.classList.add('scale-95');
-            setTimeout(() => modal.classList.add('hidden'), 200);
-        }
-
-        function handleSaveProduct(e) {
-            e.preventDefault();
-            const editId = document.getElementById('editProductId').value;
-            const sku = document.getElementById('inputSKU').value.trim();
-            const category = document.getElementById('inputCategory').value.trim();
-            const name = document.getElementById('inputName').value.trim();
-            const price = parseFloat(document.getElementById('inputPrice').value);
-            const stock = parseInt(document.getElementById('inputStock').value);
-            const minStock = parseInt(document.getElementById('inputMinStock').value);
-            const unit = document.getElementById('inputUnit').value;
-            const supplier = document.getElementById('inputSupplier').value;
-
-            if (editId) {
-                // Edit existing product
-                const index = products.findIndex(p => p.id === parseInt(editId));
-                if (index !== -1) {
-                    products[index] = { ...products[index], sku, category, name, price, stock, minStock, unit, supplier };
-                    showToast('Berhasil Diperbarui', `Data produk ${name} telah disimpan.`, 'success');
-                }
-            } else {
-                // Add new product
-                const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
-                products.push({ id: newId, sku, category, name, price, stock, minStock, unit, supplier });
-                
-                // Add initial transaction log
-                const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
-                transactions.unshift({
-                    id: Date.now(),
-                    timestamp: nowStr,
-                    productName: name,
-                    type: 'IN',
-                    qty: stock,
-                    remaining: stock,
-                    user: 'Admin Gudang',
-                    notes: 'Pendaftaran barang baru'
-                });
-
-                showToast('Produk Ditambahkan', `${name} berhasil didaftarkan ke sistem.`, 'success');
-            }
-
-            closeProductModal();
-            populateCategoryFilter();
-            filterInventoryTable();
-            updateDashboardStats();
-            renderTransactionTable();
-            renderSuppliers();
-        }
-
-        function deleteProduct(productId) {
-            const p = products.find(prod => prod.id === productId);
-            if (!p) return;
-
-            // Custom non-blocking modal simulation
-            if (confirm(`Apakah Anda yakin ingin menghapus produk "${p.name}"?`)) {
-                products = products.filter(prod => prod.id !== productId);
-                showToast('Produk Dihapus', `Produk ${p.name} telah dihapus dari inventaris.`, 'danger');
-                populateCategoryFilter();
-                filterInventoryTable();
-                updateDashboardStats();
+            if (select) {
+                select.innerHTML = suppliers.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
             }
         }
 
@@ -1291,8 +1245,84 @@
             showToast('Ekspor Berhasil', 'Data inventaris telah diunduh format CSV.', 'success');
         }
 
-        function openSupplierToast() {
-            showToast('Informasi', 'Fitur penambahan supplier terhubung dengan sistem CRM.', 'warning');
+        function openSupplierModal() {
+            document.getElementById('supplierModalTitle').innerText = 'Tambah Pemasok Baru';
+            document.getElementById('editSupplierId').value = '';
+            document.getElementById('supplierForm').reset();
+
+            const modal = document.getElementById('supplierModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.firstElementChild.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function openEditSupplierModal(supplierId) {
+            const s = suppliers.find(sup => sup.id === supplierId);
+            if (!s) return;
+
+            document.getElementById('supplierModalTitle').innerText = 'Edit Data Pemasok';
+            document.getElementById('editSupplierId').value = s.id;
+            document.getElementById('inputSupplierName').value = s.name;
+            document.getElementById('inputSupplierPhone').value = s.phone;
+            document.getElementById('inputSupplierCity').value = s.city;
+            document.getElementById('inputSupplierEmail').value = s.email;
+
+            const modal = document.getElementById('supplierModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.firstElementChild.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeSupplierModal() {
+            const modal = document.getElementById('supplierModal');
+            modal.classList.add('opacity-0');
+            modal.firstElementChild.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        }
+
+        function handleSaveSupplier(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editSupplierId').value;
+            const name = document.getElementById('inputSupplierName').value.trim();
+            const phone = document.getElementById('inputSupplierPhone').value.trim();
+            const city = document.getElementById('inputSupplierCity').value.trim();
+            const email = document.getElementById('inputSupplierEmail').value.trim();
+
+            if (editId) {
+                const index = suppliers.findIndex(s => s.id === parseInt(editId));
+                if (index !== -1) {
+                    const oldName = suppliers[index].name;
+                    suppliers[index] = { ...suppliers[index], name, phone, city, email };
+                    
+                    // Update supplier name in products if renamed
+                    products.forEach(p => {
+                        if (p.supplier === oldName) p.supplier = name;
+                    });
+                    
+                    showToast('Pemasok Diperbarui', `Data ${name} berhasil disimpan.`, 'success');
+                }
+            } else {
+                const newId = suppliers.length > 0 ? Math.max(...suppliers.map(s => s.id)) + 1 : 1;
+                suppliers.push({ id: newId, name, phone, city, email });
+                showToast('Pemasok Ditambahkan', `${name} berhasil ditambahkan sebagai mitra pemasok.`, 'success');
+            }
+
+            closeSupplierModal();
+            renderSuppliers();
+            filterInventoryTable();
+        }
+
+        function deleteSupplier(supplierId) {
+            const s = suppliers.find(sup => sup.id === supplierId);
+            if (!s) return;
+
+            suppliers = suppliers.filter(sup => sup.id !== supplierId);
+            showToast('Pemasok Dihapus', `Mitra pemasok ${s.name} telah dihapus.`, 'danger');
+            renderSuppliers();
         }
 
         window.onload = function() {
